@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siap Hebohkan Bandung</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+        }
+        #search-box {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .song-list {
+            list-style: none;
+            padding: 0;
+        }
+        .song-item {
+            background-color: #fff;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+        }
+        .song-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #888;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+        .song-details {
+            flex-grow: 1;
+        }
+        .song-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+        }
+        .song-artist {
+            font-size: 14px;
+            color: #555;
+            margin: 0;
+        }
+        .song-by {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        #loading {
+            text-align: center;
+            font-size: 18px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Daftar Lagu Buat Karaoke</h1>
+    <input type="text" id="search-box" onkeyup="searchSong()" placeholder="Cari judul atau penyanyi...">
+    <div id="loading">Memuat daftar lagu...</div>
+    <ul id="song-list" class="song-list"></ul>
+
+    <script>
+        const apiUrl = 'https://opensheet.elk.sh/1h1r8O3ZI1Ud3eVQpQLb3WBHv5XzqOHfdC2leoJ0dttM/Sheet1';
+        let songs = [];
+
+        async function fetchSongs() {
+            try {
+                const response = await fetch(apiUrl);
+                songs = await response.json();
+                displaySongs(songs);
+                document.getElementById('loading').style.display = 'none';
+            } catch (error) {
+                document.getElementById('loading').innerText = 'Gagal memuat daftar lagu.';
+                console.error('Error fetching songs:', error);
+            }
+        }
+
+        function displaySongs(songData) {
+            const songList = document.getElementById('song-list');
+            songList.innerHTML = '';
+            songData.forEach(song => {
+                const listItem = document.createElement('li');
+                listItem.className = 'song-item';
+
+                listItem.innerHTML = `
+                    <div class="song-number">${song.no}</div>
+                    <div class="song-details">
+                        <h2 class="song-title">${song['judul lagu']}</h2>
+                        <p class="song-artist">${song.penyanyi}</p>
+                        <p class="song-by">By: ${song.by}</p>
+                    </div>
+                `;
+                songList.appendChild(listItem);
+            });
+        }
+
+        function searchSong() {
+            const query = document.getElementById('search-box').value.toLowerCase();
+            const filteredSongs = songs.filter(song => {
+                return song['judul lagu'].toLowerCase().includes(query) || song.penyanyi.toLowerCase().includes(query);
+            });
+            displaySongs(filteredSongs);
+        }
+
+        fetchSongs();
+    </script>
+
+</body>
+</html>
+
